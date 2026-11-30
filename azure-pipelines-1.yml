@@ -6,6 +6,7 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
+  projectPath: 'EmployeeAPI/EmployeeAPI.csproj'
 
 stages:
 
@@ -21,18 +22,25 @@ stages:
         packageType: 'sdk'
         version: '10.x'
 
-    - script: dotnet restore EmployeeAPI.csproj
+    - script: dotnet restore $(projectPath)
       displayName: 'Restore'
 
-    - script: dotnet build EmployeeAPI.csproj --configuration $(buildConfiguration) --no-restore
+    - script: dotnet build $(projectPath) --configuration $(buildConfiguration) --no-restore
       displayName: 'Build'
 
-    - script: dotnet publish EmployeeAPI.csproj -c Release -o $(Build.ArtifactStagingDirectory)
+    - script: dotnet publish $(projectPath) -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)/app
       displayName: 'Publish'
+
+    - task: ArchiveFiles@2
+      inputs:
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/app'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/EmployeeAPI.zip'
 
     - task: PublishBuildArtifacts@1
       inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)/EmployeeAPI.zip'
         ArtifactName: 'drop'
         publishLocation: 'Container'
 
@@ -56,4 +64,4 @@ stages:
         azureSubscription: 'EmployeeManagementConnection'
         appType: 'webApp'
         appName: 'KanishkWebApp'
-        package: '$(System.ArtifactsDirectory)/drop'
+        package: '$(System.ArtifactsDirectory)/drop/EmployeeAPI.zip'
